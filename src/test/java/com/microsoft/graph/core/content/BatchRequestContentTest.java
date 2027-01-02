@@ -149,6 +149,19 @@ class BatchRequestContentTest {
         Assertions.assertEquals(0, Objects.requireNonNull(batchRequestContent.getBatchRequestSteps().get("2").getDependsOn()).size());
     }
     @Test
+    void BatchRequestContent_RemoveBatchRequestStepWithIdKeepsUnrelatedDependsOn() {
+        BatchRequestStep batchRequestStep = new BatchRequestStep("1", defaultTestRequest);
+        BatchRequestStep batchRequestStep2 = new BatchRequestStep("2", defaultTestRequest, Arrays.asList("1"));
+        BatchRequestStep batchRequestStep3 = new BatchRequestStep("3", defaultTestRequest);
+        BatchRequestStep batchRequestStep4 = new BatchRequestStep("4", defaultTestRequest, Arrays.asList("3"));
+        BatchRequestContent batchRequestContent = new BatchRequestContent(client, Arrays.asList(batchRequestStep, batchRequestStep2, batchRequestStep3, batchRequestStep4));
+
+        assertTrue(batchRequestContent.removeBatchRequestStepWithId("3"));
+        assertEquals(3, batchRequestContent.getBatchRequestSteps().size());
+        assertEquals(Arrays.asList("1"), batchRequestContent.getBatchRequestSteps().get("2").getDependsOn());
+        assertTrue(batchRequestContent.getBatchRequestSteps().get("4").getDependsOn().isEmpty());
+    }
+    @Test
     void BatchRequestContent_RemoveBatchRequestStepWithIdForNonExistingId() {
         BatchRequestStep batchRequestStep = new BatchRequestStep("1", defaultTestRequest);
         BatchRequestStep batchRequestStep2 = new BatchRequestStep("2", defaultTestRequest, Arrays.asList("1"));
