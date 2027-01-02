@@ -133,7 +133,9 @@ public class BatchRequestContent {
             this.batchRequestSteps.remove(requestId);
             isRemoved = true;
             for (BatchRequestStep requestStep : this.batchRequestSteps.values()) {
-                requestStep.removeDependsOnId(requestId);
+                if(requestStep.getDependsOn().contains(requestId)) {
+                    requestStep.removeDependsOnId(requestId);
+                }
             }
         }
         return isRemoved;
