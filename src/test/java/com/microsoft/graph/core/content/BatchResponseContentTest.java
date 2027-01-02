@@ -261,4 +261,19 @@ class BatchResponseContentTest {
         assertEquals("2019-07-30T22:00:00.0000000", event.getStart().getDateTime());
         assertEquals("UTC", event.getEnd().getTimeZone());
     }
+    @Test
+    void BatchResponseContent_GetResponseWithNullError() {
+        String responseJSON = "{\"responses\":[{\"id\":\"1\",\"status\":200,"
+            + "\"headers\":{\"Content-Type\":\"application/json\"},"
+            + "\"body\":{\"error\":null,\"value\":5}}]}";
+        ResponseBody body = ResponseBody.create(responseJSON, MediaType.parse("application/json"));
+        Response response = defaultBuilder.code(HttpURLConnection.HTTP_OK).body(body).build();
+        BatchResponseContent batchResponseContent = new BatchResponseContent(response);
+
+        Response stepResponse = batchResponseContent.getResponseById("1");
+        assertNotNull(stepResponse);
+        assertEquals(HttpURLConnection.HTTP_OK, stepResponse.code());
+        assertEquals("See status code for details", stepResponse.message());
+        assertEquals(1, batchResponseContent.getResponses().size());
+    }
 }
