@@ -195,7 +195,7 @@ public class BatchResponseContent {
             String body = responseObject.get(CoreConstants.BatchRequest.BODY).toString();
             if(responseObject.get("body").isJsonObject()) {
                 JsonObject bodyObject = responseObject.get("body").getAsJsonObject();
-                if(bodyObject.has(CoreConstants.BatchRequest.ERROR)) {
+                if(bodyObject.has(CoreConstants.BatchRequest.ERROR) && !bodyObject.get(CoreConstants.BatchRequest.ERROR).isJsonNull()) {
                     JsonObject errorObject = bodyObject.get(CoreConstants.BatchRequest.ERROR).getAsJsonObject();
                     message = errorObject.get("message").getAsString();
                 }
